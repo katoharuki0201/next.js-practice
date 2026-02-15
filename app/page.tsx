@@ -1,3 +1,5 @@
+import React from "react"
+
 type Product = {
   category: string;
   price: string;
@@ -16,72 +18,80 @@ const products: Product[] = [
 
 export default function Page() {
   return (
+    <FilterableProductTable products={products} />
+  )
+}
+
+function FilterableProductTable({ products }: { products: Product[] }) {
+  return (
     <div className="p-8 max-w-md mx-auto">
-      {/* 検索バー */}
-      <form className="mb-4">
-        <input
-          type="text"
-          placeholder="Search..."
-          className="w-full px-3 py-2 border border-gray-300 rounded mb-2"
-        />
-        <label className="flex items-center gap-2">
-          <input type="checkbox" className="w-4 h-4" />
-          <span className="text-sm">Only show products in stock</span>
-        </label>
-      </form>
-
-      {/* テーブル */}
-      <table className="w-full border-collapse">
-        <thead>
-          <tr className="border-b-2 border-gray-400">
-            <th className="text-left py-2 px-2">Name</th>
-            <th className="text-left py-2 px-2">Price</th>
-          </tr>
-        </thead>
-        <tbody>
-          {/* Fruits カテゴリー */}
-          <tr>
-            <th colSpan={2} className="text-left font-bold pt-4 pb-1 px-2">
-              Fruits
-            </th>
-          </tr>
-          <tr className="border-b border-gray-200">
-            <td className="py-1 px-2">Apple</td>
-            <td className="py-1 px-2">$1</td>
-          </tr>
-          <tr className="border-b border-gray-200">
-            <td className="py-1 px-2">Dragonfruit</td>
-            <td className="py-1 px-2">$1</td>
-          </tr>
-          <tr className="border-b border-gray-200">
-            <td className="py-1 px-2">
-              <span className="text-red-500">Passionfruit</span>
-            </td>
-            <td className="py-1 px-2">$2</td>
-          </tr>
-
-          {/* Vegetables カテゴリー */}
-          <tr>
-            <th colSpan={2} className="text-left font-bold pt-4 pb-1 px-2">
-              Vegetables
-            </th>
-          </tr>
-          <tr className="border-b border-gray-200">
-            <td className="py-1 px-2">Spinach</td>
-            <td className="py-1 px-2">$2</td>
-          </tr>
-          <tr className="border-b border-gray-200">
-            <td className="py-1 px-2">
-              <span className="text-red-500">Pumpkin</span>
-            </td>
-            <td className="py-1 px-2">$4</td>
-          </tr>
-          <tr className="border-b border-gray-200">
-            <td className="py-1 px-2">Peas</td>
-            <td className="py-1 px-2">$1</td>
-          </tr>
-        </tbody>
-      </table>
+      <SearchBar />
+      <ProductTable products={products} />
     </div>
+  )
+}
+
+function SearchBar() {
+  return (
+    <form className="mb-4">
+      <input
+        type="text"
+        placeholder="Search..."
+        className="w-full px-3 py-2 border border-gray-300 rounded mb-2"
+      />
+      <label className="flex items-center gap-2">
+        <input type="checkbox" className="w-4 h-4" />
+        <span className="text-sm">Only show products in stock</span>
+      </label>
+    </form>
+  )
+}
+
+function ProductTable({ products }: { products: Product[] }) {
+  return (
+    <table className="w-full border-collapse">
+      <thead>
+        <tr className="border-b-2 border-gray-400">
+          <th className="text-left py-2 px-2">Name</th>
+          <th className="text-left py-2 px-2">Price</th>
+        </tr>
+      </thead>
+      <tbody>
+        {Array.from(new Set(products.map(p => p.category))).map((category) => (
+          <React.Fragment key={category}>
+            <ProductCategoryRow category={category} />
+
+            {products
+              .filter((product) => product.category === category)
+              .map((product) => (
+                <ProductRow key={product.name} product={product} />
+              ))}
+          </React.Fragment>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function ProductCategoryRow({ category }: { category: string }) {
+  return (
+    <tr>
+      <th colSpan={2} className="text-left font-bold pt-4 pb-1 px-2">
+        {category}
+      </th>
+    </tr>
+  )
+}
+
+function ProductRow({ product }: { product: Product }) {
+  return (
+    <tr className="border-b border-gray-200">
+      <td className="py-1 px-2">
+        <span className={product.stocked ? '' : 'text-red-500'}>
+          {product.name}
+        </span>
+      </td>
+      <td className="py-1 px-2">{product.price}</td>
+    </tr>
   )
 }
