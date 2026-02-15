@@ -1,4 +1,7 @@
+'use client';
+
 import React from "react"
+import { useState } from "react"
 
 type Product = {
   category: string;
@@ -23,31 +26,68 @@ export default function Page() {
 }
 
 function FilterableProductTable({ products }: { products: Product[] }) {
+  const [filterText, setFilterText] = useState("");
+  const [inStockOnly, setInStockOnly] = useState(false);
+
   return (
     <div className="p-8 max-w-md mx-auto">
-      <SearchBar />
-      <ProductTable products={products} />
+      <SearchBar
+        filterText={filterText}
+        inStockOnly={inStockOnly}
+        onFilterTextChange={setFilterText}
+        onInStockOnlyChange={setInStockOnly}
+      />
+      <ProductTable
+        products={products}
+        filterText={filterText}
+        inStockOnly={inStockOnly}
+      />
     </div>
   )
 }
 
-function SearchBar() {
+function SearchBar({
+  filterText,
+  inStockOnly,
+  onFilterTextChange,
+  onInStockOnlyChange,
+}: {
+  filterText: string;
+  inStockOnly: boolean;
+  onFilterTextChange: (value: string) => void;
+  onInStockOnlyChange: (value: boolean) => void;
+}) {
   return (
     <form className="mb-4">
       <input
         type="text"
+        value={filterText}
         placeholder="Search..."
+        onChange={(e) => onFilterTextChange(e.target.value)}
         className="w-full px-3 py-2 border border-gray-300 rounded mb-2"
       />
       <label className="flex items-center gap-2">
-        <input type="checkbox" className="w-4 h-4" />
+        <input
+          type="checkbox"
+          checked={inStockOnly}
+          onChange={(e) => onInStockOnlyChange(e.target.checked)}
+          className="w-4 h-4"
+        />
         <span className="text-sm">Only show products in stock</span>
       </label>
     </form>
   )
 }
 
-function ProductTable({ products }: { products: Product[] }) {
+function ProductTable({
+  products,
+  filterText,
+  inStockOnly
+}: {
+  products: Product[],
+  filterText: string,
+  inStockOnly: boolean
+}) {
   return (
     <table className="w-full border-collapse">
       <thead>
@@ -62,7 +102,19 @@ function ProductTable({ products }: { products: Product[] }) {
             <ProductCategoryRow category={category} />
 
             {products
-              .filter((product) => product.category === category)
+              .filter((product) => {
+                if (product.category !== category) return false;
+
+                if (!product.name.toLowerCase().includes(filterText.toLowerCase())) {
+                  return false;
+                }
+
+                if (inStockOnly && !product.stocked) {
+                  return false;
+                }
+
+                return true;
+              })
               .map((product) => (
                 <ProductRow key={product.name} product={product} />
               ))}
