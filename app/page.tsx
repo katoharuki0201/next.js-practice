@@ -11,12 +11,12 @@ type Product = {
 }
 
 const products: Product[] = [
-  { category: "Fruits", price: "$1", stocked: true, name: "Apple" },
-  { category: "Fruits", price: "$1", stocked: true, name: "Dragonfruit" },
-  { category: "Fruits", price: "$2", stocked: false, name: "Passionfruit" },
-  { category: "Vegetables", price: "$2", stocked: true, name: "Spinach" },
-  { category: "Vegetables", price: "$4", stocked: false, name: "Pumpkin" },
-  { category: "Vegetables", price: "$1", stocked: true, name: "Peas" }
+  { category: "果物", price: "¥100", stocked: true, name: "りんご" },
+  { category: "果物", price: "¥150", stocked: true, name: "ドラゴンフルーツ" },
+  { category: "果物", price: "¥200", stocked: false, name: "パッションフルーツ" },
+  { category: "野菜", price: "¥180", stocked: true, name: "ほうれん草" },
+  { category: "野菜", price: "¥300", stocked: false, name: "かぼちゃ" },
+  { category: "野菜", price: "¥120", stocked: true, name: "えんどう豆" }
 ]
 
 export default function Page() {
